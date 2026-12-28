@@ -27,34 +27,26 @@
 | **ดาวน์โหลดไฟล์** | ดาวน์โหลดไฟล์ที่หน่วยงานเผยแพร่ (CSV, Excel, PDF) แล้วนำมาแปลงเป็นตาราง |
 
 ### 1.3 รายการแหล่งข้อมูล
-
-สัญลักษณ์สถานะการอนุญาต
-- ✅ ตรวจเงื่อนไขการใช้ที่หน่วยงานเผยแพร่แล้ว
-- ⏳ เป็นข้อมูลที่หน่วยงานเผยแพร่สาธารณะ แต่ทีมยังไม่ได้บันทึกเงื่อนไขหรือสัญญาอนุญาตเฉพาะของชุดข้อมูลนี้ จะตรวจและอัปเดตก่อนเผยแพร่ผลงาน
-
-| # | ข้อมูล | หน่วยงานเจ้าของ | วิธีเก็บ | แหล่งอ้างอิง | การอนุญาต |
-|---|---|---|---|---|---|
-| 1 | ราคาข้าวเปลือกหอมมะลิ ณ ไร่นา รายเดือน (**ตัวแปรเป้าหมาย**) | สำนักงานเศรษฐกิจการเกษตร (สศก.) | API | `agriapi.nabc.go.th` (เรียก 2 หน้า รวม 190 เดือน ตั้งแต่ ม.ค. 2554) | ⏳ |
-| 2 | ราคาข้าวเปลือกเจ้าหอมมะลิ 105 รายเดือน ปี 2551–2569 (ใช้ตรวจสอบและเติมช่วงก่อน 2554) | สศก. | ดาวน์โหลดไฟล์ PDF แล้วแปลงข้อความด้วย `pdftotext` | เอกสารราคาที่เกษตรกรขายได้ที่ไร่นา ของ สศก. | ⏳ |
-| 3 | พื้นที่เพาะปลูกและผลผลิตข้าว (3 ไฟล์) | สศก. | ดาวน์โหลดไฟล์ CSV | เว็บไซต์ สศก. | ⏳ |
-| 4 | ปริมาณและมูลค่าส่งออกข้าวหอมมะลิ (พิกัดศุลกากร 10063040) 4 ไฟล์ | กระทรวงพาณิชย์ (ข้อมูลกรมศุลกากร) | ดาวน์โหลดไฟล์ CSV จากรายงานของระบบสถิติการค้า | [tradereport.moc.go.th](https://tradereport.moc.go.th) | ⏳ |
-| 5 | ราคาขายส่งข้าวสาร กรุงเทพฯ รายวัน แล้วสรุปเป็นรายเดือน | กรมการค้าภายใน (DIT) | ดึงจากเว็บไซต์ (Scraping) | [pricelist.dit.go.th](https://pricelist.dit.go.th) | ⏳ |
-| 6 | ปริมาณฝนรายจังหวัด (CHIRPS) | WFP และ Climate Hazards Center มหาวิทยาลัยแคลิฟอร์เนีย ซานตาบาร์บารา | ดาวน์โหลดไฟล์ CSV แล้วรวมจากระดับอำเภอเป็นระดับจังหวัดด้วยสคริปต์ `build_rain_chirps.py` | [HDX: Thailand Rainfall Indicators at Subnational Level](https://data.humdata.org/dataset/tha-rainfall-subnational) | ✅ Creative Commons Attribution (ต้องอ้างอิงที่มา) |
-| 7 | อัตราแลกเปลี่ยนเฉลี่ยรายเดือน 19 สกุลเงิน | ธนาคารแห่งประเทศไทย (ธปท.) | API ด้วยสคริปต์ `fetch_bot_fx_monthly.py` (ขอได้ครั้งละไม่เกิน 60 เดือน จึงแบ่งช่วงเรียก) | [gateway.api.bot.or.th](https://gateway.api.bot.or.th) บริการ Stat-ExchangeRate v2 | ✅ ธปท. อนุญาตทั่วไปให้ใช้ ดาวน์โหลด และถ่ายสำเนาข้อมูล ตาม[เงื่อนไขของเว็บไซต์](https://www.bot.or.th/th/terms-and-condition.html) |
-| 8 | ดัชนีราคาผู้บริโภค CPI (ปีฐาน 2566 = 100) ย้อนหลังถึงปี 2519 | สำนักงานนโยบายและยุทธศาสตร์การค้า (สนค.) | API ด้วยสคริปต์ `fetch_tpso_cpi.py` (จำกัด 40 คำขอต่อ 10 วินาที) | [index-api.tpso.go.th](https://index-api.tpso.go.th) และเอกสาร [index.tpso.go.th/document/cpig](https://index.tpso.go.th/document/cpig) | ⏳ |
-| 9 | ราคาขายปลีกน้ำมันดีเซล รายวัน ตั้งแต่ 5 พ.ค. 2558 | สำนักงานนโยบายและแผนพลังงาน (สนพ./EPPO) | Scraping แบบฟอร์มรายงาน ROP รายวัน ด้วยสคริปต์ `fetch_eppo_diesel.py` | [www2.eppo.go.th/epporop/entryreport/ropbydaypublic.aspx](https://www2.eppo.go.th/epporop/entryreport/ropbydaypublic.aspx) | ⏳ |
-| 10 | ราคาขายปลีกน้ำมันดีเซลย้อนหลัง 6 ส.ค. 2547 ถึง 10 ก.ค. 2561 (1,016 ไฟล์ `retail-YYYY-MM-DD.xls`) | สนพ./EPPO | ดาวน์โหลดไฟล์ Excel โดยค้นรายการไฟล์ผ่าน WordPress REST API ของเว็บไซต์ | หน้า "ราคาขายปลีกน้ำมัน" ที่ [eppo.go.th](https://www.eppo.go.th) | ⏳ |
-| 11 | ดัชนี ENSO (RONI/ONI) ภาวะเอลนีโญและลานีญา | NOAA Climate Prediction Center | Scraping ตาราง HTML ด้วยสคริปต์ `fetch_enso_table.py` | [cpc.ncep.noaa.gov (RONI)](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/) และ [ONI v6](https://cpc.ncep.noaa.gov/products/analysis_monitoring/enso/oni/v6/) | ⏳ ข้อมูลภาครัฐสหรัฐฯ เผยแพร่สาธารณะ |
-| 12 | ราคาข้าวคู่แข่ง (เวียดนาม อินเดีย) และราคาข้าวไทยรายสัปดาห์ สรุปเป็นรายเดือน | USDA Economic Research Service (Rice Yearbook) | ดาวน์โหลดไฟล์ Excel | [USDA ERS: Rice Yearbook](https://www.ers.usda.gov/data-products/rice-yearbook) | ⏳ |
-| 13 | ราคาข้าวขาว 5% ไทยและเวียดนาม ปุ๋ยยูเรีย น้ำมันดิบ (Pink Sheet) | ธนาคารโลก (World Bank) | ดาวน์โหลดไฟล์ Excel `CMO-Historical-Data-Monthly.xlsx` | [World Bank Commodity Markets](https://www.worldbank.org/en/research/commodity-markets) | ⏳ ต้องตรวจ [Terms of Use for Datasets](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets) |
-| 14 | เหตุการณ์นโยบาย 22 รายการ เช่น โครงการรับจำนำข้าว ประกันรายได้ มาตรการห้ามส่งออกข้าวของอินเดีย | ทีมโครงการรวบรวมเองจากข่าวและเอกสารราชการ | บันทึกด้วยมือ (manual) พร้อมลิงก์อ้างอิงทุกรายการในคอลัมน์ `source_url` | ไฟล์ `policy_events.csv` (อ้างอิง เช่น S&P Global, DGFT Notification, Global Trade Alert) | ⏳ ข้อเท็จจริงที่ทีมสรุปเอง ไม่ได้คัดลอกเนื้อหาต้นฉบับ |
-
+| # | ข้อมูล | หน่วยงานเจ้าของ | วิธีเก็บ | แหล่งอ้างอิง |
+|---|---|---|---|---|
+| 1 | ราคาข้าวเปลือกหอมมะลิ ณ ไร่นา รายเดือน (**ตัวแปรเป้าหมาย**) | สำนักงานเศรษฐกิจการเกษตร (สศก.) | API | `agriapi.nabc.go.th` (เรียก 2 หน้า รวม 190 เดือน ตั้งแต่ ม.ค. 2554) |
+| 2 | ราคาข้าวเปลือกเจ้าหอมมะลิ 105 รายเดือน ปี 2551–2569 (ใช้ตรวจสอบและเติมช่วงก่อน 2554) | สศก. | ดาวน์โหลดไฟล์ PDF แล้วแปลงข้อความด้วย `pdftotext` | เอกสารราคาที่เกษตรกรขายได้ที่ไร่นา ของ สศก. |
+| 3 | พื้นที่เพาะปลูกและผลผลิตข้าว (3 ไฟล์) | สศก. | ดาวน์โหลดไฟล์ CSV | เว็บไซต์ สศก. |
+| 4 | ปริมาณและมูลค่าส่งออกข้าวหอมมะลิ (พิกัดศุลกากร 10063040) 4 ไฟล์ | กระทรวงพาณิชย์ (ข้อมูลกรมศุลกากร) | ดาวน์โหลดไฟล์ CSV จากรายงานของระบบสถิติการค้า | [tradereport.moc.go.th](https://tradereport.moc.go.th) |
+| 5 | ราคาขายส่งข้าวสาร กรุงเทพฯ รายวัน แล้วสรุปเป็นรายเดือน | กรมการค้าภายใน (DIT) | ดึงจากเว็บไซต์ (Scraping) | [pricelist.dit.go.th](https://pricelist.dit.go.th) |
+| 6 | ปริมาณฝนรายจังหวัด (CHIRPS) | WFP และ Climate Hazards Center มหาวิทยาลัยแคลิฟอร์เนีย ซานตาบาร์บารา | ดาวน์โหลดไฟล์ CSV แล้วรวมจากระดับอำเภอเป็นระดับจังหวัดด้วยสคริปต์ `build_rain_chirps.py` | [HDX: Thailand Rainfall Indicators at Subnational Level](https://data.humdata.org/dataset/tha-rainfall-subnational) |
+| 7 | อัตราแลกเปลี่ยนเฉลี่ยรายเดือน 19 สกุลเงิน | ธนาคารแห่งประเทศไทย (ธปท.) | API ด้วยสคริปต์ `fetch_bot_fx_monthly.py` (ขอได้ครั้งละไม่เกิน 60 เดือน จึงแบ่งช่วงเรียก) | [gateway.api.bot.or.th](https://gateway.api.bot.or.th) บริการ Stat-ExchangeRate v2 | 
+| 8 | ดัชนีราคาผู้บริโภค CPI (ปีฐาน 2566 = 100) ย้อนหลังถึงปี 2519 | สำนักงานนโยบายและยุทธศาสตร์การค้า (สนค.) | API ด้วยสคริปต์ `fetch_tpso_cpi.py` (จำกัด 40 คำขอต่อ 10 วินาที) | [index-api.tpso.go.th](https://index-api.tpso.go.th) และเอกสาร [index.tpso.go.th/document/cpig](https://index.tpso.go.th/document/cpig) |
+| 9 | ราคาขายปลีกน้ำมันดีเซล รายวัน ตั้งแต่ 5 พ.ค. 2558 | สำนักงานนโยบายและแผนพลังงาน (สนพ./EPPO) | Scraping แบบฟอร์มรายงาน ROP รายวัน ด้วยสคริปต์ `fetch_eppo_diesel.py` | [www2.eppo.go.th/epporop/entryreport/ropbydaypublic.aspx](https://www2.eppo.go.th/epporop/entryreport/ropbydaypublic.aspx) |
+| 10 | ราคาขายปลีกน้ำมันดีเซลย้อนหลัง 6 ส.ค. 2547 ถึง 10 ก.ค. 2561 (1,016 ไฟล์ `retail-YYYY-MM-DD.xls`) | สนพ./EPPO | ดาวน์โหลดไฟล์ Excel โดยค้นรายการไฟล์ผ่าน WordPress REST API ของเว็บไซต์ | หน้า "ราคาขายปลีกน้ำมัน" ที่ [eppo.go.th](https://www.eppo.go.th) |
+| 11 | ดัชนี ENSO (RONI/ONI) ภาวะเอลนีโญและลานีญา | NOAA Climate Prediction Center | Scraping ตาราง HTML ด้วยสคริปต์ `fetch_enso_table.py` | [cpc.ncep.noaa.gov (RONI)](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/) และ [ONI v6](https://cpc.ncep.noaa.gov/products/analysis_monitoring/enso/oni/v6/) |
+| 12 | ราคาข้าวคู่แข่ง (เวียดนาม อินเดีย) และราคาข้าวไทยรายสัปดาห์ สรุปเป็นรายเดือน | USDA Economic Research Service (Rice Yearbook) | ดาวน์โหลดไฟล์ Excel | [USDA ERS: Rice Yearbook](https://www.ers.usda.gov/data-products/rice-yearbook) |
+| 13 | ราคาข้าวขาว 5% ไทยและเวียดนาม ปุ๋ยยูเรีย น้ำมันดิบ (Pink Sheet) | ธนาคารโลก (World Bank) | ดาวน์โหลดไฟล์ Excel `CMO-Historical-Data-Monthly.xlsx` | [World Bank Commodity Markets](https://www.worldbank.org/en/research/commodity-markets) |
+| 14 | เหตุการณ์นโยบาย 22 รายการ เช่น โครงการรับจำนำข้าว ประกันรายได้ มาตรการห้ามส่งออกข้าวของอินเดีย | ทีมโครงการรวบรวมเองจากข่าวและเอกสารราชการ | บันทึกด้วยมือ (manual) พร้อมลิงก์อ้างอิงทุกรายการในคอลัมน์ `source_url` | ไฟล์ `policy_events.csv` (อ้างอิง เช่น S&P Global, DGFT Notification, Global Trade Alert) |
 ### 1.4 หมายเหตุเรื่องแหล่งข้อมูลและการอนุญาต
 
 - ข้อมูลฝนชุดแรกที่ทีมใช้ คือไฟล์ปริมาณฝนเชิงพื้นที่ของ สสน. (สัญญาอนุญาต CC BY-NC ใช้ได้เฉพาะงานที่ไม่ใช่เชิงพาณิชย์) ภายหลังเปลี่ยนมาใช้ CHIRPS จาก HDX
 - ข้อมูลทุกชุดเก็บ `source_url` และ `retrieved_at` (วันที่ดึงข้อมูล) ไว้ในตาราง เพื่อให้ตรวจย้อนได้ว่าดึงมาจากไหนและเมื่อใด
-- ถ้าต้องดึงข้อมูลจาก API ที่ต้องใช้รหัสผ่าน (token) เช่น ธปท. ให้ตั้งเป็นตัวแปรสภาพแวดล้อม `BOT_API_TOKEN` หรือใช้ Colab Secrets **ห้ามใส่รหัสในโค้ดหรืออัปโหลดขึ้น repo**
-- ก่อนเผยแพร่ผลงานต่อสาธารณะ ทีมจะตรวจเงื่อนไขของแหล่งที่มีเครื่องหมาย ⏳ ให้ครบ และอัปเดตตารางนี้
 
 ---
 
